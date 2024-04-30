@@ -4,12 +4,15 @@ import enums.GameStates;
 import javafx.event.EventHandler;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import org.example.gra.GameScene;
+
+import java.util.Map;
 
 public class KeyHandler implements EventHandler<KeyEvent> {
     GameScene scene;
     GameStates prevState;
-    public static boolean EPressed = false;
+
 
     public KeyHandler(GameScene scene) {
         this.scene = scene;

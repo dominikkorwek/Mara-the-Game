@@ -8,7 +8,7 @@ public class DoorObject extends OpenableObject {
         super(TileX, TileY,scene);
         name = "door";
         collision = true;
-        image = setupPNG(name);
+        image = setupPNG("objects/door");
     }
 
     public void open(){

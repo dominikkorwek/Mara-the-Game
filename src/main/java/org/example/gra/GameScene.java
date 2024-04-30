@@ -6,9 +6,10 @@ import CoordinateToDraw.Coordinate;
 import CoordinateToDraw.CoordinateSetter;
 import CoordinateToDraw.Entities.Entity;
 import CoordinateToDraw.Entities.Player;
+import KeyEventHandlers.MouseHandler;
 import StatusEffect.DefaultEffect;
-import Tiles.Events.EventHandler;
-import Tiles.Events.EventTile;
+import CoordinateToDraw.Events.EventHandler;
+import CoordinateToDraw.Events.EventTile;
 import KeyEventHandlers.KeyMovingHandler;
 import KeyEventHandlers.KeyHandler;
 import CoordinateToDraw.Objects.DefaultObject;
@@ -22,6 +23,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 
@@ -46,6 +48,7 @@ public class GameScene extends Scene  implements Runnable{
     //          handlers and managers
     private final KeyMovingHandler moving = new KeyMovingHandler();
     private final KeyHandler pause = new KeyHandler(this);
+    private final MouseHandler mouseHandler = new MouseHandler(this);
     private final TileManager tileManager = new TileManager(this);
     private final ColisionManager colisionManager = new ColisionManager(this,tileManager);
     private final CoordinateSetter coordinateSetter = new CoordinateSetter(this);
@@ -71,6 +74,7 @@ public class GameScene extends Scene  implements Runnable{
 
         this.addEventFilter(KeyEvent.ANY, moving);
         this.addEventFilter(KeyEvent.KEY_PRESSED,pause);
+        this.addEventFilter(MouseEvent.MOUSE_CLICKED, mouseHandler);
         main = m;
     }
     public void startGame(){

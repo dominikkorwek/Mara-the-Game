@@ -1,14 +1,14 @@
-package CoordinateToDraw.Entities;
+package CoordinateToDraw.Entities.NPC;
 
+import CoordinateToDraw.Entities.Entity;
+import CoordinateToDraw.Entities.Player;
 import enums.GameStates;
 import enums.Resolutions;
-import javafx.scene.image.Image;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-import java.util.Objects;
 
-public class NPC_druid extends Entity{
+public class NPC_druid extends Entity {
 
     public NPC_druid(GameScene scene, int TileX, int TileY) {
         super(true,scene,TileX,TileY);
@@ -26,9 +26,7 @@ public class NPC_druid extends Entity{
         if(dialogueIndex == dialogues.size())
             dialogueIndex = 0;
 
-
         scene.setDialogue(dialogues.get(dialogueIndex++));
-
 
         assert actualImage != null;
     }
@@ -42,6 +40,7 @@ public class NPC_druid extends Entity{
     @Override
     public void handleEntityInteraction(Entity entity) {
         if(entity instanceof Player){
+
             scene.gameState = GameStates.DIALOGUESTATE;
             speak();
         }
@@ -49,15 +48,14 @@ public class NPC_druid extends Entity{
 
     @Override
     public void getImages() {
-        up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_up.gif")));
-        down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_down.gif")));
-        left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_left.gif")));
-        right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_right.gif")));
-        stay_down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_down.png")));
-        stay_up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_up.png")));
-        stay_left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_left.png")));
-        stay_right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/NPC/oldman_right.png")));
-
+        up = setupGIF("NPC/oldman_up");
+        down = setupGIF("NPC/oldman_down");
+        left = setupGIF("NPC/oldman_left");
+        right = setupGIF("NPC/oldman_right");
+        stay_down = setupPNG("NPC/oldman_down");
+        stay_up = setupPNG("NPC/oldman_up");
+        stay_left = setupPNG("NPC/oldman_left");
+        stay_right = setupPNG("NPC/oldman_right");
     }
 
 

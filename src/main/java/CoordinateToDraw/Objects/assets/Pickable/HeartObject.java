@@ -7,8 +7,8 @@ public class HeartObject extends PickableObject {
     private final Image fullHP, HalfHP;
     public HeartObject(int TileX, int TileY, GameScene scene) {
         super(TileX, TileY, scene);
-        fullHP = setupPNG("health");
-        HalfHP = setupPNG("half_health");
+        fullHP = setupPNG("objects/health");
+        HalfHP = setupPNG("objects/half_health");
     }
 
     @Override

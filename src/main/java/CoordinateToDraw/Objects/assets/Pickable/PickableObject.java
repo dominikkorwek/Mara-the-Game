@@ -22,6 +22,5 @@ public abstract class PickableObject extends DefaultObject {
 
     public void uponUse(){
         scene.deleteObject(this);
-
     }
 }

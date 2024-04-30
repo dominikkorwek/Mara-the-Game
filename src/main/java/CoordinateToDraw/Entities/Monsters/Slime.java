@@ -16,14 +16,14 @@ public class Slime extends Entity {
 
     @Override
     public void getImages() {
-        up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime.gif")));
-        down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime.gif")));
-        left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime.gif")));
-        right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime.gif")));
-        stay_down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime_down.png")));
-        stay_up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime_down.png")));
-        stay_left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime_down.png")));
-        stay_right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Monsters/Slime_down.png")));
+        up = setupGIF("Monsters/Slime");
+        down = setupGIF("Monsters/Slime");
+        left = setupGIF("Monsters/Slime");
+        right = setupGIF("Monsters/Slime");
+        stay_down = setupPNG("Monsters/Slime_down");
+        stay_up = setupPNG("Monsters/Slime_down");
+        stay_left = setupPNG("Monsters/Slime_down");
+        stay_right = setupPNG("Monsters/Slime_down");
 
     }
 

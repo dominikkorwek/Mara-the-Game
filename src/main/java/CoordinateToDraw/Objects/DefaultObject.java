@@ -33,11 +33,6 @@ public abstract class DefaultObject extends Coordinate {
             g.drawImage(image,ScreenX,ScreenY,Resolutions.TileSize.getValue(), Resolutions.TileSize.getValue());
     }
 
-    public Image setupPNG(String path){
-        return new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/objects/" + path + ".png")));
-    }
-
-
 
     public abstract void handleObjectInteraction(Entity entity);
 

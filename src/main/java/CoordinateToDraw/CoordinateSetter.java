@@ -2,12 +2,11 @@ package CoordinateToDraw;
 
 import CoordinateToDraw.Entities.Entity;
 import CoordinateToDraw.Entities.Monsters.Slime;
-import CoordinateToDraw.Entities.NPC_druid;
+import CoordinateToDraw.Entities.NPC.NPC_druid;
 import CoordinateToDraw.Objects.assets.Openable.ChestObject;
 import CoordinateToDraw.Objects.assets.Openable.DoorObject;
 import CoordinateToDraw.Objects.assets.Pickable.KeyObject;
 import CoordinateToDraw.Objects.assets.Pickable.SocksObject;
-import javafx.scene.Scene;
 import javafx.scene.canvas.GraphicsContext;
 import org.example.gra.GameScene;
 

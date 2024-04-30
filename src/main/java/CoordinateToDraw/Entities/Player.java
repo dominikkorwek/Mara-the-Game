@@ -38,6 +38,10 @@ public class Player extends Entity{
                 (double) Resolutions.TileSize.getValue() - 30, (double) Resolutions.TileSize.getValue()/2);
     }
     public void update(){
+        if (attacking){
+            attacking();
+            return;
+        }
         worldX -= moving.getMoveVector()[1] * speed;
         worldY -= moving.getMoveVector()[0] * speed;
 
@@ -67,6 +71,7 @@ public class Player extends Entity{
         scene.interactWithEntity(this, entityIndex);
         scene.interactWithEffects(effects);
 
+
         if (Colision){
             staying = true;
             worldX += moving.getMoveVector()[1] * speed;
@@ -84,7 +89,6 @@ public class Player extends Entity{
     @Override
     public void draw(GraphicsContext g){
         setDirection();
-        System.out.println("p" + worldX + " " + worldY);
         g.drawImage(actualImage, screenX, screenY,Resolutions.TileSize.getValue(),Resolutions.TileSize.getValue());
         for (DefaultEffect e : effects)
             e.draw(g, screenX,screenY);
@@ -106,14 +110,20 @@ public class Player extends Entity{
 
     @Override
     public void getImages() {
-        up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/up.gif")));
-        down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/down.gif")));
-        left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/left.gif")));
-        right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/right.gif")));
-        stay_down = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/down.png")));
-        stay_up = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/up.png")));
-        stay_left = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/left.png")));
-        stay_right = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Player/right.png")));
+        up = setupGIF("Player/up");
+        down = setupGIF("Player/down");
+        left = setupGIF("Player/left");
+        right = setupGIF("Player/right");
+
+        stay_down = setupPNG("Player/down");
+        stay_up = setupPNG("Player/up");
+        stay_left = setupPNG("Player/left");
+        stay_right = setupPNG("Player/right");
+
+        up_attack = setupPNG("Player/up");
+        down_attack = setupGIF("Player/down_attack");
+        left_attack = setupPNG("Player/left");
+        right_attack = setupPNG("Player/right");
     }
 
     public ArrayList<DefaultObject> getInventory() {

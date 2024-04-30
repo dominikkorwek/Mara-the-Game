@@ -7,7 +7,7 @@ public class KeyObject extends PickableObject {
         super(TileX,TileY,scene);
         name = "key";
         collision = false;
-        image = setupPNG(name);
+        image = setupPNG("objects/key");
     }
 
     @Override

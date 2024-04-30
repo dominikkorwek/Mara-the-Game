@@ -1,5 +1,6 @@
-package Tiles.Events;
+package CoordinateToDraw.Events;
 
+import CoordinateToDraw.Coordinate;
 import CoordinateToDraw.Entities.Entity;
 import enums.Resolutions;
 import javafx.scene.canvas.GraphicsContext;
@@ -7,13 +8,8 @@ import javafx.scene.image.Image;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-import java.util.Objects;
-
-public abstract class EventTile {
+public abstract class EventTile extends Coordinate {
     private final Rectangle rectangle;
-    protected final GameScene scene;
-    protected final int worldX;
-    protected final int worldY;
     private final Image afteruse;
     private Image actImage;
     public boolean used = false;
@@ -21,16 +17,12 @@ public abstract class EventTile {
 
 
     public EventTile(int worldX, int worldY, GameScene scene,String path1, String path2) {
-        rectangle = new Rectangle();
-        rectangle.setX((double) Resolutions.TileSize.getValue() /2);
-        rectangle.setY((double) Resolutions.TileSize.getValue() /2);
-        rectangle.setWidth(2);
-        rectangle.setHeight(2);
-        this.worldX = worldX * Resolutions.TileSize.getValue() + Resolutions.TileSize.getValue();
-        this.worldY = worldY * Resolutions.TileSize.getValue() + Resolutions.TileSize.getValue();
-        this.scene = scene;
-        actImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Tiles/" + path1 + ".png")));
-        afteruse = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Tiles/" + path2 + ".png")));
+        super(worldX,worldY,scene);
+        rectangle = new Rectangle((double) Resolutions.TileSize.getValue()/2,
+                (double) Resolutions.TileSize.getValue() /2,2,2);
+
+        actImage = setupPNG("Tiles/" + path1);
+        afteruse = setupPNG("Tiles/" + path2);
     }
 
     public void draw(GraphicsContext g){
@@ -48,15 +40,10 @@ public abstract class EventTile {
         actImage = afteruse;
     }
 
-
-
     public Rectangle getRectangle() {
         return rectangle;
     }
     public int getRecX() {
         return worldX;
-    }
-    public int getWorldY() {
-        return worldY;
     }
 }

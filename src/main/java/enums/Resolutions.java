@@ -1,8 +1,8 @@
 package enums;
 
 public enum Resolutions {
-    OriginalHeight(9),
-    OriginalWidth(12),
+    OriginalHeight(12),
+    OriginalWidth(16),
     TileSize(calculateTileSize()),
     Height(calculateHeight()),
     Width(calculateWidth());

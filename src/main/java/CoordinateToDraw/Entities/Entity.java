@@ -13,6 +13,7 @@ import java.util.ArrayList;
 public abstract class Entity  extends Coordinate {
     protected int speed;
     protected Image up , down , left, right, stay_left , stay_right, stay_down, stay_up;
+    protected Image up_attack, down_attack, left_attack, right_attack;
     public Image actualImage;
     protected boolean staying = true;
     protected DirectionEnum direction = DirectionEnum.DOWN;
@@ -24,6 +25,7 @@ public abstract class Entity  extends Coordinate {
     protected int dialogueIndex = 0;
     protected int health;
     protected boolean aggresive = false;
+    protected boolean attacking = false;
     protected final ArrayList<DefaultEffect> effects = new ArrayList<>();
 
 
@@ -36,6 +38,7 @@ public abstract class Entity  extends Coordinate {
     }
 
     public abstract void getImages();
+
     public void update(){
         int MAXinterval = 40;
         if(interval++ > MAXinterval) {
@@ -105,16 +108,32 @@ public abstract class Entity  extends Coordinate {
                 e.draw(g,ScreenX,ScreenY);
         }
     }
+    protected void attacking(){
+        int MAXinterval = 30;
+        if(interval++ > MAXinterval) {
+            interval = 0;
+            attacking = false;
+        }
+    }
 
     protected void setDirection(){
-        if(staying) {
+        if(attacking) {
+            actualImage = switch (direction) {
+                case DirectionEnum.DOWN -> down_attack;
+                case DirectionEnum.UP -> up_attack;
+                case DirectionEnum.LEFT -> left_attack;
+                case DirectionEnum.RIGHT -> right_attack;
+            };
+        }
+        else if(staying) {
             actualImage = switch (direction) {
                 case DirectionEnum.DOWN -> stay_down;
                 case DirectionEnum.UP -> stay_up;
                 case DirectionEnum.LEFT -> stay_left;
                 case DirectionEnum.RIGHT -> stay_right;
             };
-        }else{
+        }
+        else{
             actualImage = switch (direction) {
                 case DirectionEnum.DOWN -> down;
                 case DirectionEnum.UP -> up;
@@ -148,10 +167,12 @@ public abstract class Entity  extends Coordinate {
         return health;
     }
 
+    public void setAttacking(boolean attacking) {
+        this.attacking = attacking;
+    }
 
     public boolean ColisionWithOtherEntities() {
         return ColisionWithOtherEntities;
     }
-
 
 }

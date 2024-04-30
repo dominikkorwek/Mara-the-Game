@@ -1,4 +1,4 @@
-package Tiles.Events;
+package CoordinateToDraw.Events;
 
 import CoordinateToDraw.Entities.Entity;
 import enums.GameStates;

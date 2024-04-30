@@ -80,9 +80,9 @@ public class TileManager {
             while ((line = reader.readLine()) != null) {
                 String[] values = line.split(" ");
 
-                for (int i = 0; i < values.length; i++) {
+                for (int i = 0; i < values.length; i++)
                     mapNumber[i][j] = Integer.parseInt(values[i]);
-                }
+
                 j++;
             }
         } catch (IOException e) {
@@ -103,7 +103,7 @@ public class TileManager {
 
             if (worldX >= scene.getScreenX() - Resolutions.TileSize.getValue() &&
                     worldX <= scene.getScreenX() + Resolutions.Width.getValue() &&
-                worldY>= scene.getScreenY() - Resolutions.TileSize.getValue()&&
+                    worldY>= scene.getScreenY() - Resolutions.TileSize.getValue()&&
                     worldY <= scene.getScreenY() + Resolutions.Height.getValue())
                 tiles[mapNumber[worldcol][worldrow]].draw(g,ScreenX,ScreenY);
 

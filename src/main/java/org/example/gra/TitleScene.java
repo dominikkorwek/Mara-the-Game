@@ -2,105 +2,95 @@ package org.example.gra;
 
 import enums.FontEnum;
 import enums.Resolutions;
-import javafx.scene.Cursor;
-import javafx.scene.ImageCursor;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 
-import java.util.Objects;
-
-public class TitleScene extends Scene{
-    private final GraphicsContext gc;
+@SuppressWarnings({"preview", "BusyWait"})
+public class TitleScene extends Scene implements Runnable{
+    private final GraphicsContext g;
     private final Canvas canvas;
     private final Font titleFont;
     private final Font font;
-    private final Main main;
+    private final SceneHandler sceneHandler;
+    private final String[] text = {"START", "LOAD","EXIT"};
+    private int option = 0;
 
 
-    public TitleScene(StackPane parent, double height, double width, Main main){
-        super(parent,width,height, Color.web("67A600FF"));
+    public TitleScene(StackPane parent, double height, double width, SceneHandler sceneHandler){
+        super(parent,width,height,Color.BLUE);
 
         canvas = new Canvas(width, height);
-        gc = canvas.getGraphicsContext2D();
+        g = canvas.getGraphicsContext2D();
         parent.getChildren().add(canvas);
 
         titleFont = Font.loadFont(getClass().getResourceAsStream(FontEnum.Algerian.getValue()),80);
         font = Font.loadFont(getClass().getResourceAsStream(FontEnum.Algerian.getValue()),40);
-        Cursor cursor = new ImageCursor(new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Other/cursor_smile.PNG"))));
-        setCursor(cursor);
-        this.main = main;
+        this.sceneHandler = sceneHandler;
+
+        setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case W -> option = (option - 1 + text.length) % text.length;
+                case S -> option = (option + 1) % text.length;
+                case ENTER -> handle();
+            }
+        });
+
+        canvas.setFocusTraversable(true);
+        canvas.requestFocus();
     }
 
     public void startTitle(){
-        paintComponent(gc);
+        Thread gamethread = new Thread(this);
+        gamethread.start();
     }
 
-
-
-    public void paintComponent(GraphicsContext g) {
-        double X = canvas.getWidth() / 2;
-        double Y = Resolutions.TileSize.getValue();
-
-
-        canvas.setOnMouseMoved(event -> {
-            g.fillText("START", X, Y * 4);
-            g.fillText("LOAD", X, Y * 5);
-            g.fillText("EXIT", X, Y * 6);
-
-
-            g.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
-            g.setFont(font);
-
-            double x = event.getX();
-            double y = event.getY();
-
-            if (x > X -60 && x < X + 60 && y > Y * 4 - 30 && y < Y * 4) {
-                g.fillText("> START", X, Y * 4);
+    @Override
+    public void run() {
+        while (sceneHandler.stage.getScene() == this) {
+            Platform.runLater(this::paintComponent);
+            try {
+                Thread.sleep(16); // Ogranicza pętlę do około 60 FPS
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
-            else {
-                g.fillText("START", X, Y * 4);
-            }
-            if (x > X - 60 && x < X + 60 && y > Y * 5 - 30 && y < Y * 5) {
-                g.fillText("> LOAD", X, Y * 5);
-            }else {
-                g.fillText("LOAD", X, Y * 5);
-            }
-            if (x > X - 60 && x < X + 60 && y > Y * 6 - 30 && y < Y * 6) {
-                g.fillText("> EXIT", X, Y * 6);
-            }else{
-                g.fillText("EXIT", X, Y * 6);
-            }
-
-            g.setFont(titleFont);
-            g.setTextAlign(TextAlignment.CENTER);
-
-            g.setFill(Color.rgb(35, 35, 35));
-            g.fillText("MARA THE GAME", X + 5, Y * 2);
-
-            g.setFill(Color.WHITE);
-            g.fillText("MARA THE GAME", X, Y * 2);
-        });
-
-        canvas.setOnMouseClicked(event -> {
-            double x = event.getX();
-            double y = event.getY();
-
-            if (x > X -60 && x < X + 60 && y > Y * 4 - 30 && y < Y * 4) {
-                main.changeToPlay();
-            }
-            if (x > X - 60 && x < X + 60 && y > Y * 5 - 30 && y < Y * 5) {
-
-            }
-            if (x > X - 60 && x < X + 60 && y > Y * 6 - 30 && y < Y * 6) {
-                main.stage.close();
-            }
-        });
+        }
     }
+
+    public void paintComponent() {
+        int X = (int) (canvas.getWidth() / 2);
+        int Y = Resolutions.TileSize.getValue();
+
+        g.setTextAlign(TextAlignment.CENTER);
+
+
+        g.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        g.setFont(font);
+        g.setFill(Color.WHITE);
+
+        for (int i = 0 ; i < text.length;i++)
+            if (option == i) g.fillText(STR."> \{text[i]} <",X,Y*(4 + i));
+            else g.fillText(text[i],X,Y*(4 + i));
+
+        g.setFont(titleFont);
+        g.setFill(Color.rgb(35, 35, 35));
+        g.fillText("MARA THE GAME",X*1.02,Y*2.1);
+
+        g.setFill(Color.WHITE);
+        g.fillText("MARA THE GAME", X, Y * 2);
+    }
+
+    private void handle(){
+        switch (option){
+            case 0 -> sceneHandler.changeToPlay();
+            case 2 -> sceneHandler.stage.close();
+        }
+    }
+
 }

@@ -1,13 +1,11 @@
 package CoordinateToDraw.Objects.assets.Pickable;
 
+import CoordinateToDraw.Objects.assets.Pickable.Buyable.BuyableObject;
 import org.example.gra.GameScene;
 
-public class SocksObject extends PickableObject {
+public class SocksObject extends BuyableObject {
     public SocksObject(int TileX, int TileY, GameScene scene) {
-        super(TileX,TileY,scene);
-        name = "socks";
-        collision = false;
-        image = setupPNG("objects/socks");
+        super(TileX,TileY,scene,"socks","cats' nightmare, but\nyou are gay",setupPNG("objects/socks"),5);
     }
 
     @Override

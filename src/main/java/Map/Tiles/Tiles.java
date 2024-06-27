@@ -1,4 +1,4 @@
-package Tiles;
+package Map.Tiles;
 
 import enums.Resolutions;
 import javafx.scene.canvas.GraphicsContext;
@@ -18,7 +18,7 @@ public class Tiles {
     }
 
     public boolean Colision(){
-        return  colision;
+        return colision;
     }
 
 

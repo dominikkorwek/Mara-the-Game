@@ -8,17 +8,13 @@ import javafx.scene.image.Image;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-import java.util.Objects;
 
 public abstract class DefaultObject extends Coordinate {
-    protected String name;
-    protected Boolean collision;
     protected Image image;
-    private final Rectangle objectColision = new Rectangle(0,0,
-            Resolutions.TileSize.getValue(), Resolutions.TileSize.getValue());
 
-    public DefaultObject(int TileX, int TileY,GameScene scene) {
-        super(TileX,TileY,scene);
+    public DefaultObject(double TileX, double TileY, GameScene scene,Image image,Rectangle collision) {
+        super((int) (TileX*res), (int) (TileY*res),scene,collision);
+        this.image = image;
     }
 
 
@@ -26,20 +22,18 @@ public abstract class DefaultObject extends Coordinate {
         int ScreenX = worldX - scene.getScreenX();
         int ScreenY = worldY - scene.getScreenY();
 
-        if (worldX >= scene.getScreenX() - Resolutions.TileSize.getValue() &&
+        if (worldX >= scene.getScreenX() - res &&
                 worldX <= scene.getScreenX() + Resolutions.Width.getValue() &&
-                worldY>= scene.getScreenY() - Resolutions.TileSize.getValue()&&
+                worldY >= scene.getScreenY() - res &&
                 worldY <= scene.getScreenY() + Resolutions.Height.getValue())
-            g.drawImage(image,ScreenX,ScreenY,Resolutions.TileSize.getValue(), Resolutions.TileSize.getValue());
+            g.drawImage(image,ScreenX,ScreenY,colisionRectange.getWidth(), colisionRectange.getHeight());
     }
 
 
     public abstract void handleObjectInteraction(Entity entity);
 
     //          getters
-    public Rectangle getObjectColision() {return objectColision;}
     public Image getImage() {
         return image;
     }
-    public Boolean getCollision() {return collision;}
 }

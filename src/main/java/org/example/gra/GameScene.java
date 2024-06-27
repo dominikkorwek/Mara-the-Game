@@ -5,27 +5,35 @@ import Colision.ColisionManager;
 import CoordinateToDraw.Coordinate;
 import CoordinateToDraw.CoordinateSetter;
 import CoordinateToDraw.Entities.Entity;
-import CoordinateToDraw.Entities.Player;
-import KeyEventHandlers.MouseHandler;
+import CoordinateToDraw.Entities.EntityInteract;
+import CoordinateToDraw.Entities.Moving.Monsters.Monster;
+import CoordinateToDraw.Entities.Moving.Monsters.Player;
+import CoordinateToDraw.Entities.Moving.NPC.NPC;
+import CoordinateToDraw.Entities.ProjectiveInteract;
+import CoordinateToDraw.Entities.Projectives.Projectives;
+import CoordinateToDraw.Entities.WeaponInteract;
+import CoordinateToDraw.Particles.Particle;
+import CoordinateToDraw.Weapons.Weapon;
+import Map.MapManager;
 import StatusEffect.DefaultEffect;
-import CoordinateToDraw.Events.EventHandler;
 import CoordinateToDraw.Events.EventTile;
 import KeyEventHandlers.KeyMovingHandler;
 import KeyEventHandlers.KeyHandler;
 import CoordinateToDraw.Objects.DefaultObject;
 import Sound.SoundManager;
-import Tiles.TileManager;
+import Map.Tiles.TileManager;
 import UI.UI;
 import enums.GameStates;
+import enums.MapEnum;
 import enums.Resolutions;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
@@ -37,7 +45,7 @@ public class GameScene extends Scene  implements Runnable{
     private final GraphicsContext gc;
     private final Canvas canvas;
     public GameStates gameState;
-    public Main main;
+    public SceneHandler sceneHandler;
 
     //          map size
     private final int maxTilesWorldCol = 50, maxTilesWorldRow = 50;
@@ -48,24 +56,20 @@ public class GameScene extends Scene  implements Runnable{
     //          handlers and managers
     private final KeyMovingHandler moving = new KeyMovingHandler();
     private final KeyHandler pause = new KeyHandler(this);
-    private final MouseHandler mouseHandler = new MouseHandler(this);
     private final TileManager tileManager = new TileManager(this);
     private final ColisionManager colisionManager = new ColisionManager(this,tileManager);
     private final CoordinateSetter coordinateSetter = new CoordinateSetter(this);
     private final SoundManager soundManager = new SoundManager();
-    private final UI ui = new UI(this);
-    private final EventHandler eventHandler = new EventHandler(this);
+    private final UI ui;
+    private final MapManager mapManager;
 
     //          entities, objects, ... ( Lists )
     private final Player player = new Player(moving, this);
-    private final ArrayList<Entity> entities = new ArrayList<>();
-    private final ArrayList<DefaultObject> defaultObjects = new ArrayList<>();
     private final ArrayList<EventTile> eventTiles = new ArrayList<>();
-    private final ArrayList<Coordinate> allThingsToDraw = new ArrayList<>();
+    private final ArrayList<Coordinate> trash = new ArrayList<>();
 
 
-
-    public GameScene(StackPane parent, double height, double width, Main m){
+    public GameScene(StackPane parent, double height, double width, SceneHandler scenehandler){
         super(parent,width,height, Color.BLACK);
 
         canvas = new Canvas(width, height);
@@ -74,28 +78,28 @@ public class GameScene extends Scene  implements Runnable{
 
         this.addEventFilter(KeyEvent.ANY, moving);
         this.addEventFilter(KeyEvent.KEY_PRESSED,pause);
-        this.addEventFilter(MouseEvent.MOUSE_CLICKED, mouseHandler);
-        main = m;
+        sceneHandler = scenehandler;
+        ui = new UI(this,gc,moving);
+        mapManager = new MapManager(tileManager,coordinateSetter,player);
     }
+
     public void startGame(){
         gameThread = new Thread(this);
         gameThread.start();
     }
 
     public void setUpGame(){
-        entities.add(player);
-
-        coordinateSetter.setObjects();
-        coordinateSetter.setNPCs();
+        coordinateSetter.setCoolrinatesMain();
+        tileManager.loadMap(MapEnum.MAP01.getValue());
 
         soundManager.playWorldMusic();
-        eventHandler.setEvents();
         gameState = GameStates.PLAYSTATE;
     }
 
+
     @Override
     public void run() {
-        while (gameThread != null) {
+        while (sceneHandler.stage.getScene() == this) {
             Platform.runLater(() -> {
                 update();
                 paintComponent();
@@ -103,29 +107,32 @@ public class GameScene extends Scene  implements Runnable{
             try {
                 Thread.sleep(16); // Ogranicza pętlę do około 60 FPS
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
             }
         }
     }
 
     public void update(){
-        if (gameState == GameStates.PLAYSTATE) {
+        ui.update();
+        if (gameState == GameStates.PLAYSTATE)
             coordinateSetter.updateEntity();
-            eventHandler.checkEvent();
-        }
-        if (gameState == GameStates.PAUSESTATE){
 
-        }
     }
 
     public void paintComponent() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         tileManager.drawTiles(gc);
-        eventHandler.draw(gc);
-
         coordinateSetter.draw(gc);
+        ui.draw();
+    }
 
-        ui.draw(gc);
+    public void generateParticles(Entity ent, Color color){
+        Particle p1 = new Particle(this, color,ent, -4, 10);
+        getCoordinates().add(p1);
+        Particle p2 = new Particle(this, color,ent, 4, 10);
+        getCoordinates().add(p2);
+        Particle p3 = new Particle(this, color,ent, 2, 8);
+        getCoordinates().add(p3);
     }
 
     public void updateScreenParameters(int x, int y){
@@ -136,46 +143,76 @@ public class GameScene extends Scene  implements Runnable{
     public void checkTileCollision(Entity entity){
          colisionManager.checkTile(entity);
     }
-    public int checkObjectCollision(Entity entity, boolean player){
-        return colisionManager.checkObject(entity,player);
+
+    public void checkEvent(){
+            getCoordinates().stream()
+                    .filter(e -> e instanceof EventTile)
+                    .filter(e -> colisionManager.hit((EventTile) e,player))
+                    .forEach(e -> ((EventTile) e).hit(player));
     }
-    public int checkEntityCollision(Entity entity){
-        return colisionManager.checkEntity(entity);
+
+    public void checkObjectCollision(Entity entity){
+        ArrayList<Coordinate> cor = colisionManager.checkAnyHit(entity);
+        for (Coordinate c : cor)
+            if (c instanceof DefaultObject)
+                ((DefaultObject) c).handleObjectInteraction(entity);
     }
-    public void interactWithObject(Entity entity, int itemIndex){
-        if(itemIndex < defaultObjects.size()){
-            DefaultObject object = defaultObjects.get(itemIndex);
-            object.handleObjectInteraction(entity);
-        }
+
+    public void checkEntityCollision(Entity entity){
+        ArrayList<Coordinate> cor = colisionManager.checkAnyHit(entity);
+
+        for (Coordinate c : cor)
+            if (c instanceof EntityInteract)
+                ((EntityInteract) c).handleEntityInteraction(entity);
     }
-    public void interactWithEntity(Entity entity, int entityIndex){
-        if(entityIndex < entities.size()){
-            Entity ent = entities.get(entityIndex);
-            ent.handleEntityInteraction(entity);
-        }
+
+    public void checkWeaponCollision(Weapon weapon, Monster entity){
+        ArrayList<Coordinate> cor = colisionManager.checkAnyHit(weapon);
+
+        for (Coordinate c : cor)
+            if (c instanceof WeaponInteract && !(entity == c))
+                ((WeaponInteract) c).handleWeaponInteraction(weapon);
     }
-    public void interactWithEffects(ArrayList<DefaultEffect> effects){
+
+    public void checkProcjectiveCollision(Projectives projectives){
+        ArrayList<Coordinate> cor = colisionManager.checkAnyHit(projectives);
+
+        for (Coordinate c : cor)
+            if (c instanceof ProjectiveInteract) {
+                projectives.handleEntityInteraction((Entity) c);
+                ((ProjectiveInteract) c).handleProjectiveInteraction(projectives);
+            }
+    }
+
+    public ArrayList<Coordinate> checkAreaCollision(NPC entity){
+        return colisionManager.checkAreaHit(entity);
+    }
+
+    public void interactWithEffects(@NotNull ArrayList<DefaultEffect> effects){
         ArrayList<DefaultEffect> trashEffects = new ArrayList<>();
 
-        for (DefaultEffect e : effects) {
+        for (DefaultEffect e : effects)
             if (e.update())
                 trashEffects.add(e);
-        }
 
         for (DefaultEffect e : trashEffects)
             effects.remove(e);
     }
 
-    public void setDialogue(String s){
+    public void setDialogue(ArrayList<String> s){
         ui.setDialogue(s);
     }
-    public void deleteObject(DefaultObject object){
-        defaultObjects.remove(object);
-        allThingsToDraw.remove(object);
+
+    public void delete(Coordinate entity){
+        trash.add(entity);
     }
 
     public void playSound(String path){
         soundManager.playSound(path);
+    }
+
+    public void changeMap(MapEnum choice){
+        mapManager.setMap(choice);
     }
 
 
@@ -198,16 +235,20 @@ public class GameScene extends Scene  implements Runnable{
     public Player getPlayer() {
         return player;
     }
-    public ArrayList<DefaultObject> getObjects() {
-        return defaultObjects;
+    public ArrayList<Coordinate> getCoordinates() {
+        return coordinateSetter.getCoordinates();
     }
-    public ArrayList<Entity> getEntities() {
-        return entities;
+    public ArrayList<Coordinate> getTrash() {
+        return trash;
     }
-    public ArrayList<EventTile> getEventTiles() {
-        return eventTiles;
+    public UI getUi() {
+        return ui;
     }
-    public ArrayList<Coordinate> getAllThingsToDraw() {
-        return allThingsToDraw;
+    public KeyMovingHandler getMoving() {
+        return moving;
+    }
+
+    public TileManager getTileManager() {
+        return tileManager;
     }
 }

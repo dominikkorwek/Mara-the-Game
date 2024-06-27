@@ -1,93 +1,91 @@
 package UI;
 
 
-import CoordinateToDraw.Objects.assets.Pickable.HeartObject;
-import enums.FontEnum;
+import CoordinateToDraw.Entities.InventoryHandling;
+import KeyEventHandlers.KeyMovingHandler;
 import enums.GameStates;
-import enums.Resolutions;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 import org.example.gra.GameScene;
 
+import java.util.ArrayList;
+//dorobic worzec kompoycja
 public class UI {
     private final GameScene scene;
-    private GraphicsContext g;
-    private final Font font;
-    private String dialogue;
+    private final GraphicsContext g;
+    private final DrawDialogues drawDial;
+    private final DrawHUD drawHUD;
+    private final DrawPlayerEq drawinv;
+    private final DeathState drawDeath;
+    private final PauseState pauseState;
+    private DrawMerchant merchant;
+    private final KeyMovingHandler moving;
+    private Draw curUsed;
 
-    public UI(GameScene scene) {
+    public UI(GameScene scene,GraphicsContext g,KeyMovingHandler moving) {
         this.scene = scene;
-        font = Font.loadFont(getClass().getResourceAsStream(FontEnum.Algerian.getValue()),20);
-    }
-
-    public void draw(GraphicsContext g){
         this.g = g;
+        this.moving = moving;
 
-        g.setFont(font);
+        drawDial = new DrawDialogues(g);
+        drawHUD = new DrawHUD(scene,g);
+        drawinv = new DrawPlayerEq(g,scene);
+        drawDeath = new DeathState(g);
+        pauseState = new PauseState(g);
+        merchant = new DrawMerchant(g,scene);
+    }
+
+    public void update(){
+        curUsed = switch (scene.gameState){
+            case DIALOGUESTATE -> drawDial;
+            case INVENTORYSTATE -> drawinv;
+            case PLAYSTATE -> drawHUD;
+            case DEATHSTATE -> drawDeath;
+            case PAUSESTATE ->pauseState;
+            case MERCHANTSTATE -> merchant;
+        };
+
+
+        if (scene.gameState == GameStates.PLAYSTATE) {
+            drawDial.clear();
+            merchant.clear();
+        }
+
+        if (curUsed instanceof PickOption)
+            ((PickOption) curUsed).update(moving.getMoveVector());
+    }
+
+    public void draw(){
         g.setFill(Color.WHITE);
-
-        if(scene.gameState == GameStates.DIALOGUESTATE){
-            drawDialogueScreen();
-        }
-
-        if(scene.gameState == GameStates.PLAYSTATE){
-            drawHUD();
-        }
-        if(scene.gameState == GameStates.PAUSESTATE){
-            drawPauseScreen();
-        }
+        curUsed.draw();
     }
 
-    private void drawDialogueScreen(){
-        int x = Resolutions.TileSize.getValue();
-        int y = Resolutions.TileSize.getValue()/2 ;
-        int height = Resolutions.TileSize.getValue() * 3 ;
-        int width = Resolutions.Width.getValue() - x - x;
 
-        drawWindow(x,y,width,height);
-
-        x += Resolutions.TileSize.getValue();
-        y += Resolutions.TileSize.getValue();
-
-        g.setFill(Color.WHITE);
-        g.setFont(font);
-        for (String line : dialogue.split("/n")) {
-            g.fillText(line, x, y);
-            y += Resolutions.TileSize.getValue()/2;
-        }
+    public void setDialogue(ArrayList<String> dialogue) {
+        if(drawDial.setDialogues(dialogue))
+            scene.gameState = GameStates.DIALOGUESTATE;
     }
 
-    private void drawWindow(int x,int y, int width, int height){
-        g.setFill(Color.rgb(0,0,0,0.7));
-        g.fillRoundRect(x,y,width,height,25,25);
-        g.setStroke(Color.WHITE);
-        g.setLineWidth(5);
-        g.strokeRoundRect(x+5,y +5, width- 10, height - 10,35,35);
-    }
-    private void drawPauseScreen(){
-        String text = "paused";
+    public void nextDialogue(){
+       if(drawDial.nextDialog())
+           return;
+       if (merchant.isableToLoad()) {
+           scene.gameState = GameStates.MERCHANTSTATE;
+           return;
+       }
 
-        g.fillText(text,scene.getWidth()/2, scene.getHeight()/2);
+        scene.gameState = GameStates.PLAYSTATE;
     }
 
-    private void drawHUD(){
-        int fullHealth = scene.getPlayer().getHealth()/2;
-        int halfHealth = scene.getPlayer().getHealth()%2;
-        int X = Resolutions.TileSize.getValue()/2, Y = Resolutions.TileSize.getValue()/2;
-        int Size = Resolutions.TileSize.getValue()/2;
-
-        HeartObject HP = new HeartObject(0,0,scene);
-
-        for(int i = 0 ; i< fullHealth; i++){
-            g.drawImage(HP.getFullHP(), X, Y, Size, Size);
-            X += Size + 2;
-        }
-        if(halfHealth != 0)
-            g.drawImage(HP.getHalfHP(), X, Y, Size, Size);
+    public void  startDialogue(){
+        drawDial.startDialogue();
     }
 
-    public void setDialogue(String dialogue) {
-        this.dialogue = dialogue;
+    public void pickOption(){
+        ( (PickOption) curUsed).use();
+    }
+
+    public void setBuying(InventoryHandling ent){
+        merchant.setEntity(ent);
     }
 }

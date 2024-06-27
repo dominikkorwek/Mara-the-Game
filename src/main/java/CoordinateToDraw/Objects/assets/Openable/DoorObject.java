@@ -5,14 +5,12 @@ import org.example.gra.GameScene;
 
 public class DoorObject extends OpenableObject {
     public DoorObject(int TileX, int TileY, GameScene scene) {
-        super(TileX, TileY,scene);
-        name = "door";
-        collision = true;
-        image = setupPNG("objects/door");
+        super(TileX, TileY,scene,setupPNG("objects/door"));
     }
 
     public void open(){
         scene.playSound(MusicPaths.DOOROPEN.getPath());
-        scene.deleteObject(this);
+        scene.delete(this);
+        collision = false;
     }
 }

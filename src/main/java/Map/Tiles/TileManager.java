@@ -1,4 +1,4 @@
-package Tiles;
+package Map.Tiles;
 
 import enums.Resolutions;
 import javafx.scene.canvas.Canvas;
@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.util.Objects;
 
 public class TileManager {
+    protected final int res = Resolutions.TileSize.getValue();
     private final Tiles[] tiles;
     private final int[][] mapNumber;
     private final GameScene scene;
@@ -22,8 +23,9 @@ public class TileManager {
         this.mapNumber = new int[(int)scene.getWorldCol()][(int) scene.getWorldRow()];
 
         loadTiles();
-        loadMap();
     }
+
+
     public void loadTiles(){
         setup(0,"grass00",false);
         setup(1,"grass00",false);
@@ -71,10 +73,12 @@ public class TileManager {
         setup(40,"wall",true);
         setup(41,"tree",true);
 
+        setup(43,"floor01",false);
+        setup(44,"table01",true);
     }
 
-    public void loadMap(){
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/maps/map01.txt"))))) {
+    public void loadMap(String path){
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream(path))))) {
             int j =0;
             String line;
             while ((line = reader.readLine()) != null) {
@@ -96,14 +100,14 @@ public class TileManager {
 
         while(worldcol< scene.getMaxTilesWorldCol() && worldrow < scene.getMaxTilesWorldCol()){
 
-            int worldX =  worldcol * Resolutions.TileSize.getValue();
-            int worldY = worldrow * Resolutions.TileSize.getValue();
+            int worldX =  worldcol * res;
+            int worldY = worldrow * res;
             int ScreenX = worldX - scene.getScreenX();
             int ScreenY = worldY - scene.getScreenY();
 
-            if (worldX >= scene.getScreenX() - Resolutions.TileSize.getValue() &&
+            if (worldX >= scene.getScreenX() - res &&
                     worldX <= scene.getScreenX() + Resolutions.Width.getValue() &&
-                    worldY>= scene.getScreenY() - Resolutions.TileSize.getValue()&&
+                    worldY>= scene.getScreenY() - res&&
                     worldY <= scene.getScreenY() + Resolutions.Height.getValue())
                 tiles[mapNumber[worldcol][worldrow]].draw(g,ScreenX,ScreenY);
 
@@ -116,8 +120,8 @@ public class TileManager {
         }
     }
     public void setup(int index,String path, boolean collision){
-        tiles[index] = new Tiles(collision, new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Tiles/" + path + ".png"))));
-        tiles[index].tileImage = scaleImage(tiles[index].tileImage,Resolutions.TileSize.getValue(), Resolutions.TileSize.getValue());
+        tiles[index] = new Tiles(collision, new Image(Objects.requireNonNull(getClass().getResourceAsStream(STR."/images/Tiles/\{path}.png"))));
+        tiles[index].tileImage = scaleImage(tiles[index].tileImage,res, res);
     }
 
     public Tiles[] getTiles() {

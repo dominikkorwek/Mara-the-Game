@@ -1,12 +1,19 @@
 package Colision;
 
+import CoordinateToDraw.Coordinate;
 import CoordinateToDraw.Entities.Entity;
-import CoordinateToDraw.Objects.DefaultObject;
-import Tiles.TileManager;
+import CoordinateToDraw.Entities.Moving.NPC.NPC;
+import CoordinateToDraw.Events.EventTile;
+import Map.Tiles.TileManager;
 import enums.DirectionEnum;
 import enums.Resolutions;
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
 
 public class ColisionManager {
     GameScene scene;
@@ -17,10 +24,10 @@ public class ColisionManager {
     }
 
     public void checkTile(Entity entity){
-        int entityLeftWorldX = (int) (entity.getWorldX() + entity.getEntityColision().getX());
-        int entityRightWorldX = (int) (entityLeftWorldX + entity.getEntityColision().getWidth());
-        int entityTopWorldY = (int) (entity.getWorldY() + entity.getEntityColision().getY());
-        int entityDownWorldY = (int) (entityTopWorldY + entity.getEntityColision().getHeight());
+        int entityLeftWorldX = (int) (entity.getWorldX() + entity.getColisionRectange().getX());
+        int entityRightWorldX = (int) (entityLeftWorldX + entity.getColisionRectange().getWidth());
+        int entityTopWorldY = (int) (entity.getWorldY() + entity.getColisionRectange().getY());
+        int entityDownWorldY = (int) (entityTopWorldY + entity.getColisionRectange().getHeight());
 
         int entityLeftCol = entityLeftWorldX / Resolutions.TileSize.getValue();
         int entityRightCol = entityRightWorldX / Resolutions.TileSize.getValue();
@@ -49,60 +56,85 @@ public class ColisionManager {
         };
         entity.setColision((tileManager.getTiles()[narrowTile1].Colision() || tileManager.getTiles()[narrowTile2].Colision()));
     }
-    public int checkObject(Entity entity,boolean player){
 
-        double entityX =  (entity.getWorldX() + entity.getEntityColision().getX());
-        double entityWidth = (entity.getEntityColision().getWidth());
-        double entityY =  (entity.getWorldY() + entity.getEntityColision().getY());
-        double entityHeight =  (entity.getEntityColision().getHeight());
+
+    public ArrayList<Coordinate> checkAnyHit(Coordinate entity){
+        ArrayList<Coordinate> cor = new ArrayList<>();
+
+        int entityX = (int) (entity.getWorldX() + entity.getColisionRectange().getX());
+        int entityWidth = (int) (entity.getColisionRectange().getWidth());
+        int entityY = (int) (entity.getWorldY() + entity.getColisionRectange().getY());
+        int entityHeight = (int) (entity.getColisionRectange().getHeight());
 
         Rectangle entityArea = new Rectangle(entityX,entityY,entityWidth,entityHeight);
 
-        for(int i =0;i<scene.getObjects().size();i++){
-            DefaultObject object = scene.getObjects().get(i);
-
-            double objectX =object.getWorldX() + object.getObjectColision().getX();
-            double objectY =object.getWorldY() + object.getObjectColision().getY();
-            double objectWidth = object.getObjectColision().getWidth();
-            double objectHeight = object.getObjectColision().getHeight();
-
-           if(entityArea.intersects(objectX,objectY,objectWidth,objectHeight)){
-               if (object.getCollision())
-                   entity.setColision(true);
-               if (player)
-                   return i;
-           }
-        }
-
-        return 999;
+        return checkHit(entityArea,entity);
     }
 
-    public int checkEntity(Entity entity){
-        int entityX = (int) (entity.getWorldX() + entity.getEntityColision().getX());
-        int entityWidth = (int) (entity.getEntityColision().getWidth());
-        int entityY = (int) (entity.getWorldY() + entity.getEntityColision().getY());
-        int entityHeight = (int) (entity.getEntityColision().getHeight());
+    private ArrayList<Coordinate> checkHit(Rectangle entityArea, Coordinate entity){
+        ArrayList<Coordinate> cor = new ArrayList<>();
 
-        Rectangle entityArea = new Rectangle(entityX,entityY,entityWidth,entityHeight);
-
-        for(int i = 0; i<scene.getEntities().size(); i++){
-            Entity otherEntity = scene.getEntities().get(i);
-            if (otherEntity == entity )
+        for(int i = 0; i<scene.getCoordinates().size(); i++){
+            Coordinate otherEntity = scene.getCoordinates().get(i);
+            if (otherEntity == entity)
                 continue;
 
-            double otherEntityX =otherEntity.getWorldX() + otherEntity.getEntityColision().getX();
-            double otherEntityY =otherEntity.getWorldY() + otherEntity.getEntityColision().getY();
-            double otherEntityWidth = otherEntity.getEntityColision().getWidth();
-            double otherEntityHeight = otherEntity.getEntityColision().getHeight();
+            double otherEntityX =otherEntity.getWorldX() + otherEntity.getColisionRectange().getX();
+            double otherEntityY =otherEntity.getWorldY() + otherEntity.getColisionRectange().getY();
+            double otherEntityWidth = otherEntity.getColisionRectange().getWidth();
+            double otherEntityHeight = otherEntity.getColisionRectange().getHeight();
 
             if(entityArea.intersects(otherEntityX,otherEntityY,otherEntityWidth,otherEntityHeight)){
-                if (otherEntity.ColisionWithOtherEntities())
-                    entity.setColision(true);
-
-                return i;
+                cor.add(otherEntity);
             }
         }
 
-        return 999;
+        return cor;
+    }
+
+    public ArrayList<Coordinate> checkAreaHit(NPC npc){
+        int npcX = (int) (npc.getWorldX() + npc.getInteract().getX());
+        int npcWidth = (int) (npc.getInteract().getWidth());
+        int npcY = (int) (npc.getWorldY() + npc.getInteract().getY());
+        int npcHeight = (int) (npc.getInteract().getHeight());
+
+        Rectangle npcArea = new Rectangle(npcX,npcY,npcWidth,npcHeight);
+
+        return checkHit(npcArea, npc);
+    }
+
+    public boolean hit(@NotNull EventTile tile, Entity entity){
+        boolean hit = false;
+
+        if (!tile.used) {
+            double entityX = (entity.getWorldX() + entity.getColisionRectange().getX());
+            double entityWidth = (entity.getColisionRectange().getWidth());
+            double entityY = (entity.getWorldY() + entity.getColisionRectange().getY());
+            double entityHeight = (entity.getColisionRectange().getHeight());
+            double tileSize = Resolutions.TileSize.getValue();
+
+
+            double eventX = tile.getWorldX() + tile.getColisionRectange().getX();
+            double eventY = tile.getWorldY() + tile.getColisionRectange().getY();
+
+            Bounds bounds = new BoundingBox(eventX, eventY,
+                    tile.getColisionRectange().getWidth(), tile.getColisionRectange().getHeight());
+
+            Rectangle entityArea = new Rectangle(entityX, entityY, entityWidth, entityHeight);
+            Rectangle tileActivateArea = new Rectangle(entityX - 2*tileSize,entityY - 2*tileSize,
+                    entityWidth + 4*tileSize, entityHeight+4*tileSize);
+
+            if(tile.latelyHit && !tileActivateArea.intersects(bounds)) {
+                tile.latelyHit = false;
+            }
+
+            else if (entityArea.intersects(bounds) && !tile.latelyHit) {
+                hit = true;
+                tile.latelyHit = true;
+            }
+
+        }
+
+        return hit;
     }
 }

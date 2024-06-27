@@ -2,45 +2,68 @@ package KeyEventHandlers;
 
 import enums.GameStates;
 import javafx.event.EventHandler;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
 import org.example.gra.GameScene;
 
-import java.util.Map;
 
 public class KeyHandler implements EventHandler<KeyEvent> {
     GameScene scene;
-    GameStates prevState;
 
 
     public KeyHandler(GameScene scene) {
         this.scene = scene;
-        prevState = GameStates.PLAYSTATE;
     }
 
     @Override
     public void handle(KeyEvent e) {
-        if (scene.gameState == GameStates.DIALOGUESTATE){
-            if(e.getCode() == KeyCode.ESCAPE){
-                prevState = GameStates.DIALOGUESTATE;
-                scene.gameState = GameStates.PAUSESTATE;
-            }
-            if(e.getCode() == KeyCode.E){
-                scene.gameState = GameStates.PLAYSTATE;
-            }
+        switch (scene.gameState){
+            case PAUSESTATE -> PauseHandle(e);
+            case INVENTORYSTATE -> InventoryHandle(e);
+            case PLAYSTATE -> PlayHandle(e);
+            case DIALOGUESTATE -> DialogueState(e);
+            case DEATHSTATE -> DeathHandle(e);
+            case MERCHANTSTATE -> MerchantHandle(e);
         }
-        else if (scene.gameState == GameStates.PLAYSTATE) {
-            if(e.getCode() == KeyCode.ESCAPE) {
-                prevState = GameStates.PLAYSTATE;
-                scene.gameState = GameStates.PAUSESTATE;
-            }
 
-        }
-        else if (scene.gameState == GameStates.PAUSESTATE) {
-            if(e.getCode() == KeyCode.ESCAPE){
-                scene.gameState = prevState;
+    }
+
+    private void MerchantHandle(KeyEvent e) {
+        switch (e.getCode()){
+            case ESCAPE -> scene.gameState = GameStates.PLAYSTATE;
+            case E -> scene.getUi().pickOption();
         }
     }
+
+    private void PauseHandle(KeyEvent e){
+        switch (e.getCode()){
+            case ESCAPE -> scene.gameState = GameStates.PLAYSTATE;
+            case E -> scene.getUi().pickOption();
+        }
+    }
+
+    private void InventoryHandle(KeyEvent e){
+        switch (e.getCode()){
+            case ESCAPE ->  scene.gameState = GameStates.PLAYSTATE;
+            case E -> scene.getUi().pickOption();
+        }
+    }
+    private void PlayHandle(KeyEvent e){
+        switch (e.getCode()){
+            case ESCAPE -> scene.gameState = GameStates.PAUSESTATE;
+            case E -> scene.gameState = GameStates.INVENTORYSTATE;
+            case F -> scene.getUi().startDialogue();
+            case SPACE -> scene.getPlayer().setAttacking(true);
+        }
+    }
+    private void DialogueState(KeyEvent e){
+        switch (e.getCode()){
+            case E -> scene.getUi().nextDialogue();
+        }
+    }
+
+    private void DeathHandle(KeyEvent e){
+        switch (e.getCode()){
+            case E -> scene.getUi().pickOption();
+        }
     }
 }

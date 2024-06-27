@@ -1,8 +1,9 @@
 package CoordinateToDraw.Events;
 
-import CoordinateToDraw.Entities.Entity;
-import enums.GameStates;
+import CoordinateToDraw.Entities.Moving.Monsters.Monster;
 import org.example.gra.GameScene;
+
+import java.util.ArrayList;
 
 public class HealingTile extends EventTile{
     public HealingTile(int worldX, int worldY, GameScene scene) {
@@ -10,11 +11,12 @@ public class HealingTile extends EventTile{
     }
 
     @Override
-    public void hit(Entity entity){
+    public void hit(Monster entity){
         super.hit(entity);
-        scene.gameState = GameStates.DIALOGUESTATE;
-        scene.setDialogue("You found a fish./nYou heal 1HP!");
+        ArrayList<String> a = new ArrayList<>();
+        a.add("You found a fish./nYou heal 1HP!");
+        scene.setDialogue(a);
         entity.heal(1);
-        scene.getEventTiles().remove(this);
+        scene.delete(this);
     }
 }

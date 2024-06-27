@@ -27,7 +27,7 @@ public class KeyMovingHandler implements EventHandler<KeyEvent> {
      * x is X_AXIS. 0 is when not moving, 1 when is moving in AXIS's
      * direction, -1 when moving backward
      *
-     * @return Array {y,x};
+     * @return int[] =  {y,x};
      */
     public int[] getMoveVector() {
         return moveVector;

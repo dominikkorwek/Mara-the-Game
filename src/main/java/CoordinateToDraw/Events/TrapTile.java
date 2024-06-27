@@ -1,8 +1,10 @@
 package CoordinateToDraw.Events;
 
-import CoordinateToDraw.Entities.Entity;
+import CoordinateToDraw.Entities.Moving.Monsters.Monster;
 import enums.GameStates;
 import org.example.gra.GameScene;
+
+import java.util.ArrayList;
 
 public class TrapTile extends EventTile{
 
@@ -11,10 +13,12 @@ public class TrapTile extends EventTile{
     }
 
     @Override
-    public void hit(Entity entity) {
+    public void hit(Monster entity) {
         super.hit(entity);
         scene.gameState = GameStates.DIALOGUESTATE;
-        scene.setDialogue("You fall into a big black hole./nYou lose 1HP!");
+        ArrayList<String> a = new ArrayList<>();
+        a.add("You fall into a big black hole./nYou lose 1HP!");
+        scene.setDialogue(a);
         entity.loseHP(1);
     }
 }

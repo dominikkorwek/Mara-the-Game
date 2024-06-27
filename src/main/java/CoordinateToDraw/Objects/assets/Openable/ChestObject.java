@@ -6,10 +6,7 @@ import org.example.gra.GameScene;
 
 public class ChestObject extends OpenableObject {
     public ChestObject(int TileX, int TileY, GameScene scene) {
-        super(TileX,TileY,scene);
-        name = "chest";
-        collision = true;
-        image = setupPNG("objects/chest");
+        super(TileX,TileY,scene, setupPNG("objects/chest"));
     }
 
     public void open(){

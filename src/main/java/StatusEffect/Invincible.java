@@ -1,6 +1,6 @@
 package StatusEffect;
 
-import CoordinateToDraw.Entities.Player;
+import CoordinateToDraw.Entities.Moving.Monsters.Player;
 
 public class Invincible extends DefaultEffect{
 

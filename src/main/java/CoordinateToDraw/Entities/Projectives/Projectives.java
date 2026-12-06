@@ -19,16 +19,20 @@ public abstract class Projectives extends Entity implements EntityInteract, Proj
     protected int timeToVanish;
 
     public Projectives(Entity user, GameScene scene, Rectangle colision, int dmg,int timeToVanish,int speed, int manaUsage) {
+        this(user, scene, colision, dmg, timeToVanish, speed, manaUsage, user.getDirection());
+    }
+
+    public Projectives(Entity user, GameScene scene, Rectangle colision, int dmg,int timeToVanish,int speed, int manaUsage,
+                       DirectionEnum dir) {
         super( scene, user.getWorldX(), user.getWorldY(),colision,speed);
         damage = dmg;
         this.timeToVanish = timeToVanish;
         staying = false;
         this.manaUsage = manaUsage;
         this.user = user;
-        scene.getCoordinates().add(this);
-        direction = user.getDirection();
+        direction = dir;
 
-        actualImage = switch (user.getDirection()){
+        actualImage = switch (dir){
             case UP -> up;
             case DOWN -> down;
             case LEFT -> left;
@@ -38,7 +42,8 @@ public abstract class Projectives extends Entity implements EntityInteract, Proj
 
     public void update(){
         if (timeToVanish-- <=0){
-            scene.getTrash().add(this);
+            scene.delete(this);
+            return;
         }
 
         switch (direction){
@@ -48,7 +53,18 @@ public abstract class Projectives extends Entity implements EntityInteract, Proj
             case DirectionEnum.RIGHT -> worldX += speed;
         }
 
+        scene.checkTileCollision(this);
+        if (colision) {
+            scene.delete(this);
+            timeToVanish = 0;
+            return;
+        }
+
         scene.checkProcjectiveCollision(this);
+    }
+
+    public Entity getUser() {
+        return user;
     }
 
     @Override
@@ -64,6 +80,9 @@ public abstract class Projectives extends Entity implements EntityInteract, Proj
 
     @Override
     public void handleEntityInteraction(Entity entity) {
+    }
+
+    public void hit(Entity entity) {
         if (entity == user ||( entity instanceof Monster && ((Monster) entity).getHealth()<=0))
             return;
 

@@ -24,7 +24,6 @@ public class HutTile extends InteractiveTile {
         scene.changeMap(MapEnum.SHOP);
     }
 
-
     @Override
     public void getImages() {
         actualImage = setupPNG("Tiles/hut");

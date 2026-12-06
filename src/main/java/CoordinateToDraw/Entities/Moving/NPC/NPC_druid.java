@@ -3,11 +3,7 @@ package CoordinateToDraw.Entities.Moving.NPC;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-
-
 public class NPC_druid extends NPC {
-
-
     public NPC_druid(GameScene scene, int TileX, int TileY) {
         super(scene,TileX,TileY, new Rectangle(0,res/2.4, res, res-20),1);
         Rectangle r = getColisionRectange();
@@ -16,9 +12,11 @@ public class NPC_druid extends NPC {
     }
     @Override
     protected void setDialogue(){
-        dialogues.add("Welcome lil creature./nYou remind me of my beloved purring companion");
-        dialogues.add("She's dead actually./nShe had some nice popcorn smelling paws");
-        dialogues.add("Well, time to commit some war crimes...");
+        dialogues.add("Mara! There you are, little one.\nThe forest has been restless lately.");
+        dialogues.add("Slimes are crawling out between the trees.\nSwing with SPACE, or cast a fireball with Q.");
+        dialogues.add("Fire drinks your mana, so use it wisely.\nIt comes back if you give it a moment.");
+        dialogues.add("A merchant keeps shop around here.\nBring coins. Off you go, brave paws!");
+        dialogues.add("And that dark stairway on the southern shore...\nSomething down there holds a key.");
     }
 
     @Override
@@ -29,7 +27,7 @@ public class NPC_druid extends NPC {
     }
 
     protected void inArea() {
-        scene.setDialogue(dialogues);
+        scene.setDialogue(dialogues, "DRUID", stay_down);
     }
 
     @Override

@@ -13,7 +13,6 @@ public class HealthBar extends DefaultEffect{
         super(entity,10);
         maxHealth = entity.getMaxHealth();
         health = entity.getHealth();
-        
     }
     @Override
     public boolean update(){

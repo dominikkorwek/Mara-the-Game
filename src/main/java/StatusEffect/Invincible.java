@@ -3,7 +3,6 @@ package StatusEffect;
 import CoordinateToDraw.Entities.Moving.Monsters.Player;
 
 public class Invincible extends DefaultEffect{
-
     public Invincible(Player entity) {
         super(entity,60);
         imageStatus = setupGIF("Invincibe");

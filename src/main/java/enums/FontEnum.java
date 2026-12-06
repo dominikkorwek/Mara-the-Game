@@ -1,7 +1,7 @@
 package enums;
 
 public enum FontEnum {
-    Algerian("/Font/ALGER.TTF");
+    Pixel("/Font/VT323-Regular.ttf");
 
     final String value;
 

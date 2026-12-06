@@ -5,6 +5,7 @@ import CoordinateToDraw.Objects.assets.Pickable.Buyable.BuyableObject;
 import CoordinateToDraw.Objects.assets.Pickable.KeyObject;
 import CoordinateToDraw.Objects.assets.Pickable.PickableObject;
 import CoordinateToDraw.Objects.assets.Pickable.SocksObject;
+import CoordinateToDraw.Objects.assets.Pickable.TreatObject;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
@@ -23,25 +24,25 @@ public class Merchant_NPC extends NPC implements InventoryHandling {
 
     @Override
     protected void setDialogue() {
-        dialogues.add("Hello, do you want to trade?\nI have got a catnip hehe");
+        dialogues.add("Psst, kitty! Care to trade?\nShiny coins for useful things.");
     }
 
     @Override
     protected void inArea() {
-        scene.setDialogue(dialogues);
+        scene.setDialogue(dialogues, "MERCHANT", stay_down);
         scene.getUi().setBuying(this);
     }
 
     private void setInv(){
         inv.add(new KeyObject(-1,-1,scene));
         inv.add(new SocksObject(-1,-1,scene));
+        inv.add(new TreatObject(-1,-1,scene));
     }
 
     @Override
     public void getImages() {
         stay_up = stay_right = stay_left = stay_down = setupGIF("NPC/merchant_down");
     }
-
 
     @Override
     public ArrayList<BuyableObject> getInventory() {

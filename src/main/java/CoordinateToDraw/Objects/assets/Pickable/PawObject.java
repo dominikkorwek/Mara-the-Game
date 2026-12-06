@@ -7,7 +7,7 @@ import org.example.gra.GameScene;
 public class PawObject extends PickableObject{
     public PawObject(GameScene scene){
         super(-1, -1, scene, "paws",
-                "cats' most deadly weapon",setupPNG("Weapons/PawInv"));
+                "A cat's oldest and finest weapon.",setupPNG("Weapons/PawInv"));
     }
 
     public void uponUse() {

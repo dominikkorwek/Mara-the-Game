@@ -20,6 +20,4 @@ public class Tiles {
     public boolean Colision(){
         return colision;
     }
-
-
 }

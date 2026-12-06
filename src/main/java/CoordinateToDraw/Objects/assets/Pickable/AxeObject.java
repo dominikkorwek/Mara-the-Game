@@ -8,7 +8,7 @@ import org.example.gra.GameScene;
 public class AxeObject extends BuyableObject {
     public AxeObject(int TileX, int TileY, GameScene scene) {
         super(TileX, TileY, scene, "AXE",
-                "you can chop tree\nor enemies", setupPNG("objects/axe"),10);
+                "Chops dry trees. Works on slimes too.", setupPNG("objects/axe"),10);
     }
 
     @Override

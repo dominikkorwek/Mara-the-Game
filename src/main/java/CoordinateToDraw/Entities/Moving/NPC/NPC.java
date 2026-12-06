@@ -59,10 +59,8 @@ public abstract class NPC extends MovingEntity implements EntityInteract, Update
     }
 
     public void handleEntityInteraction(Entity entity){
-        if (entity.isColisionWithEntities() && isColisionWithEntities()){
+        if (entity.isColisionWithEntities() && isColisionWithEntities())
             entity.setColision(true);
-            setColision(true);
-        }
     }
 
     protected abstract void inArea();
@@ -70,4 +68,3 @@ public abstract class NPC extends MovingEntity implements EntityInteract, Update
         return interactionRectangle;
     }
 }
-

@@ -5,7 +5,6 @@ import CoordinateToDraw.Entities.Entity;
 import CoordinateToDraw.Entities.Moving.NPC.NPC;
 import CoordinateToDraw.Events.EventTile;
 import Map.Tiles.TileManager;
-import enums.DirectionEnum;
 import enums.Resolutions;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
@@ -23,40 +22,57 @@ public class ColisionManager {
         this.tileManager = tileManager;
     }
 
+    private static final int TREE_TILE = 41;
+    private static final int TREE_SIDE = 8, TREE_TOP = 16, TREE_BOTTOM = 4;
+
     public void checkTile(Entity entity){
-        int entityLeftWorldX = (int) (entity.getWorldX() + entity.getColisionRectange().getX());
-        int entityRightWorldX = (int) (entityLeftWorldX + entity.getColisionRectange().getWidth());
-        int entityTopWorldY = (int) (entity.getWorldY() + entity.getColisionRectange().getY());
-        int entityDownWorldY = (int) (entityTopWorldY + entity.getColisionRectange().getHeight());
+        int res = Resolutions.TileSize.getValue();
+        int left = (int) (entity.getWorldX() + entity.getColisionRectange().getX());
+        int right = (int) (left + entity.getColisionRectange().getWidth());
+        int top = (int) (entity.getWorldY() + entity.getColisionRectange().getY());
+        int bottom = (int) (top + entity.getColisionRectange().getHeight());
 
-        int entityLeftCol = entityLeftWorldX / Resolutions.TileSize.getValue();
-        int entityRightCol = entityRightWorldX / Resolutions.TileSize.getValue();
-        int entityTopRow = entityTopWorldY / Resolutions.TileSize.getValue();
-        int entityDownRow = entityDownWorldY / Resolutions.TileSize.getValue();
-
-        int narrowTile1 , narrowTile2 ;
-
-        narrowTile2 = switch (entity.getDirection()) {
-            case DirectionEnum.UP -> {
-                narrowTile1 = tileManager.getMapNumber()[entityLeftCol][entityTopRow];
-                yield tileManager.getMapNumber()[entityRightCol][entityTopRow];
-            }
-            case DirectionEnum.DOWN -> {
-                narrowTile1 = tileManager.getMapNumber()[entityLeftCol][entityDownRow];
-                yield tileManager.getMapNumber()[entityRightCol][entityDownRow];
-            }
-            case DirectionEnum.LEFT -> {
-                narrowTile1 = tileManager.getMapNumber()[entityLeftCol][entityTopRow];
-                yield tileManager.getMapNumber()[entityLeftCol][entityDownRow];
-            }
-            case DirectionEnum.RIGHT -> {
-                narrowTile1 = tileManager.getMapNumber()[entityRightCol][entityTopRow];
-                yield tileManager.getMapNumber()[entityRightCol][entityDownRow];
-            }
-        };
-        entity.setColision((tileManager.getTiles()[narrowTile1].Colision() || tileManager.getTiles()[narrowTile2].Colision()));
+        for (int col = Math.floorDiv(left, res); col <= Math.floorDiv(right, res); col++)
+            for (int row = Math.floorDiv(top, res); row <= Math.floorDiv(bottom, res); row++)
+                if (blocks(col, row, left, top, right, bottom)) {
+                    entity.setColision(true);
+                    return;
+                }
     }
 
+    private boolean blocks(int col, int row, int left, int top, int right, int bottom){
+        int res = Resolutions.TileSize.getValue();
+        int[][] map = tileManager.getMapNumber();
+        if (col < 0 || row < 0 || col >= map.length || row >= map[col].length)
+            return true;
+
+        int number = map[col][row];
+        if (!tileManager.getTiles()[number].Colision())
+            return false;
+
+        int x = col * res, y = row * res;
+        int side = 0, head = 0, foot = 0;
+        int rightSide = 0;
+        if (number == TREE_TILE) {
+            if (!treeInColumn(col - 1, row)) side = TREE_SIDE;
+            if (!treeInColumn(col + 1, row)) rightSide = TREE_SIDE;
+            if (!treeInRow(col, row - 1)) head = TREE_TOP;
+            if (!treeInRow(col, row + 1)) foot = TREE_BOTTOM;
+        }
+        return left < x + res - rightSide && right > x + side
+                && top < y + res - foot && bottom > y + head;
+    }
+
+    private boolean treeInColumn(int col, int row){
+        return isTree(col, row - 1) || isTree(col, row) || isTree(col, row + 1);
+    }
+    private boolean treeInRow(int col, int row){
+        return isTree(col - 1, row) || isTree(col, row) || isTree(col + 1, row);
+    }
+    private boolean isTree(int col, int row){
+        int[][] map = tileManager.getMapNumber();
+        return col >= 0 && row >= 0 && col < map.length && row < map[col].length && map[col][row] == TREE_TILE;
+    }
 
     public ArrayList<Coordinate> checkAnyHit(Coordinate entity){
         ArrayList<Coordinate> cor = new ArrayList<>();
@@ -113,7 +129,6 @@ public class ColisionManager {
             double entityHeight = (entity.getColisionRectange().getHeight());
             double tileSize = Resolutions.TileSize.getValue();
 
-
             double eventX = tile.getWorldX() + tile.getColisionRectange().getX();
             double eventY = tile.getWorldY() + tile.getColisionRectange().getY();
 
@@ -132,7 +147,6 @@ public class ColisionManager {
                 hit = true;
                 tile.latelyHit = true;
             }
-
         }
 
         return hit;

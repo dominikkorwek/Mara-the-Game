@@ -7,7 +7,7 @@ import org.example.gra.GameScene;
 
 public class Axe extends Weapon{
     public Axe(Monster entity, GameScene scene) {
-        super(entity, scene, 3, "AXE", 60);
+        super(entity, scene, 3, "AXE", 26);
     }
 
     @Override

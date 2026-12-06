@@ -8,7 +8,6 @@ import javafx.scene.image.Image;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-
 public abstract class DefaultObject extends Coordinate {
     protected Image image;
 
@@ -16,7 +15,6 @@ public abstract class DefaultObject extends Coordinate {
         super((int) (TileX*res), (int) (TileY*res),scene,collision);
         this.image = image;
     }
-
 
     public void draw(GraphicsContext g){
         int ScreenX = worldX - scene.getScreenX();
@@ -29,10 +27,8 @@ public abstract class DefaultObject extends Coordinate {
             g.drawImage(image,ScreenX,ScreenY,colisionRectange.getWidth(), colisionRectange.getHeight());
     }
 
-
     public abstract void handleObjectInteraction(Entity entity);
 
-    //          getters
     public Image getImage() {
         return image;
     }

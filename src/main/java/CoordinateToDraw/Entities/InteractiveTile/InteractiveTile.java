@@ -1,6 +1,5 @@
 package CoordinateToDraw.Entities.InteractiveTile;
 
-
 import CoordinateToDraw.Entities.Entity;
 
 import CoordinateToDraw.Entities.EntityInteract;
@@ -28,10 +27,8 @@ public abstract class InteractiveTile extends Entity implements WeaponInteract, 
     }
 
     public void handleEntityInteraction(Entity entity){
-        if (entity.isColisionWithEntities() && isColisionWithEntities()){
+        if (entity.isColisionWithEntities() && isColisionWithEntities())
             entity.setColision(true);
-            setColision(true);
-        }
     }
 
     protected abstract void handle();

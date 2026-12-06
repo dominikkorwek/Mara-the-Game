@@ -5,10 +5,8 @@ import javafx.event.EventHandler;
 import javafx.scene.input.KeyEvent;
 import org.example.gra.GameScene;
 
-
 public class KeyHandler implements EventHandler<KeyEvent> {
     GameScene scene;
-
 
     public KeyHandler(GameScene scene) {
         this.scene = scene;
@@ -24,7 +22,6 @@ public class KeyHandler implements EventHandler<KeyEvent> {
             case DEATHSTATE -> DeathHandle(e);
             case MERCHANTSTATE -> MerchantHandle(e);
         }
-
     }
 
     private void MerchantHandle(KeyEvent e) {
@@ -36,7 +33,7 @@ public class KeyHandler implements EventHandler<KeyEvent> {
 
     private void PauseHandle(KeyEvent e){
         switch (e.getCode()){
-            case ESCAPE -> scene.gameState = GameStates.PLAYSTATE;
+            case ESCAPE -> scene.getUi().closePause();
             case E -> scene.getUi().pickOption();
         }
     }
@@ -49,10 +46,11 @@ public class KeyHandler implements EventHandler<KeyEvent> {
     }
     private void PlayHandle(KeyEvent e){
         switch (e.getCode()){
-            case ESCAPE -> scene.gameState = GameStates.PAUSESTATE;
+            case ESCAPE -> scene.getUi().openPause();
             case E -> scene.gameState = GameStates.INVENTORYSTATE;
             case F -> scene.getUi().startDialogue();
             case SPACE -> scene.getPlayer().setAttacking(true);
+            case Q -> scene.getPlayer().shootFireBall();
         }
     }
     private void DialogueState(KeyEvent e){

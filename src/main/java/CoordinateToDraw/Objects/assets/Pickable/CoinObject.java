@@ -7,7 +7,7 @@ import org.example.gra.GameScene;
 
 public class CoinObject extends PickableObject {
     public CoinObject(double TileX, double TileY, GameScene scene) {
-        super(TileX, TileY, scene, "coin", "you can buy food",setupPNG("objects/coin"));
+        super(TileX, TileY, scene, "coin", "The merchant loves these.",setupPNG("objects/coin"));
     }
 
     @Override

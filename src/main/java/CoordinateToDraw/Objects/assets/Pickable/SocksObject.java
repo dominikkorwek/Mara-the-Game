@@ -5,7 +5,7 @@ import org.example.gra.GameScene;
 
 public class SocksObject extends BuyableObject {
     public SocksObject(int TileX, int TileY, GameScene scene) {
-        super(TileX,TileY,scene,"socks","cats' nightmare, but\nyou are gay",setupPNG("objects/socks"),5);
+        super(TileX,TileY,scene,"socks","Every cat's nightmare. Wear them and you walk slower.",setupPNG("objects/socks"),5);
     }
 
     @Override

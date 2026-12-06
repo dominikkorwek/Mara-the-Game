@@ -10,6 +10,7 @@ import org.example.gra.GameScene;
 
 public abstract class OpenableObject extends DefaultObject {
     protected boolean collision = true;
+    private boolean opened = false;
     public OpenableObject(int TileX, int TileY, GameScene scene, Image image) {
         super(TileX, TileY,scene,image,new Rectangle(0,0,res,res));
     }
@@ -20,15 +21,28 @@ public abstract class OpenableObject extends DefaultObject {
             entity.setColision(true);
         }
 
-        if (entity instanceof Player){
+        if (entity instanceof Player && !opened){
             for(DefaultObject object : ((Player) entity).getInventory()){
                 if (object instanceof KeyObject){
                     ((Player) entity).getInventory().remove(object);
+                    opened = true;
                     open();
                     return;
                 }
             }
         }
+    }
+
+    public boolean isOpened() {
+        return opened;
+    }
+
+    public void restoreOpened() {
+        opened = true;
+        showOpened();
+    }
+
+    protected void showOpened() {
     }
 
     public abstract void open();

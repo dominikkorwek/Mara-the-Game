@@ -4,7 +4,6 @@ import javafx.event.EventHandler;
 import javafx.scene.input.KeyEvent;
 
 public class KeyMovingHandler implements EventHandler<KeyEvent> {
-
     private final int[] moveVector = {0,0};
 
     @Override
@@ -23,15 +22,7 @@ public class KeyMovingHandler implements EventHandler<KeyEvent> {
             }
     }
 
-    /**MoveVector is an Array {y,x} where y is Y_AXIS,
-     * x is X_AXIS. 0 is when not moving, 1 when is moving in AXIS's
-     * direction, -1 when moving backward
-     *
-     * @return int[] =  {y,x};
-     */
     public int[] getMoveVector() {
         return moveVector;
     }
 }
-
-

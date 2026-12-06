@@ -4,11 +4,15 @@ import enums.Resolutions;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.image.PixelFormat;
+import javafx.scene.image.WritableImage;
 import org.example.gra.GameScene;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class TileManager {
@@ -16,15 +20,15 @@ public class TileManager {
     private final Tiles[] tiles;
     private final int[][] mapNumber;
     private final GameScene scene;
+    private Image mapImage;
 
     public TileManager(GameScene scene) {
-        this.tiles = new Tiles[50];
+        this.tiles = new Tiles[64];
         this.scene = scene;
         this.mapNumber = new int[(int)scene.getWorldCol()][(int) scene.getWorldRow()];
 
         loadTiles();
     }
-
 
     public void loadTiles(){
         setup(0,"grass00",false);
@@ -75,9 +79,33 @@ public class TileManager {
 
         setup(43,"floor01",false);
         setup(44,"table01",true);
+
+        setup(45,"tree2",true);
+        setup(46,"tree3",true);
+        setup(47,"tree4",true);
+        setup(48,"tree5",true);
+
+        setup(49,"dungeon_floor",false);
+        setup(50,"dungeon_floor2",false);
+        setup(51,"dungeon_wall",true);
+        setup(52,"dungeon_rock",true);
+        setup(53,"stairs_down",false);
+        setup(54,"stairs_up",false);
+        setup(55,"dungeon_stairs_down",false);
+
+        setup(56,"hell_floor",false);
+        setup(57,"hell_floor2",false);
+        setup(58,"hell_wall",true);
+        setup(59,"hell_rock",true);
+
+        setup(60,"hell_hole0",false);
+        setup(61,"hell_hole1",false);
+        setup(62,"hell_hole2",false);
+        setup(63,"hell_hole3",false);
     }
 
     public void loadMap(String path){
+        mapImage = null;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream(path))))) {
             int j =0;
             String line;
@@ -95,30 +123,66 @@ public class TileManager {
     }
 
     public void drawTiles(GraphicsContext g){
-        int worldcol = 0;
-        int worldrow = 0;
-
-        while(worldcol< scene.getMaxTilesWorldCol() && worldrow < scene.getMaxTilesWorldCol()){
-
-            int worldX =  worldcol * res;
-            int worldY = worldrow * res;
-            int ScreenX = worldX - scene.getScreenX();
-            int ScreenY = worldY - scene.getScreenY();
-
-            if (worldX >= scene.getScreenX() - res &&
-                    worldX <= scene.getScreenX() + Resolutions.Width.getValue() &&
-                    worldY>= scene.getScreenY() - res&&
-                    worldY <= scene.getScreenY() + Resolutions.Height.getValue())
-                tiles[mapNumber[worldcol][worldrow]].draw(g,ScreenX,ScreenY);
-
-            worldcol++;
-
-            if(worldcol == scene.getMaxTilesWorldCol()){
-                worldcol = 0;
-                worldrow++;
-            }
-        }
+        if (mapImage == null)
+            mapImage = renderMap();
+        g.drawImage(mapImage, -scene.getScreenX(), -scene.getScreenY());
     }
+
+    private final Map<Integer, Image> treeTops = new HashMap<>();
+
+    public void drawTreesInFront(GraphicsContext g, int worldX, int worldY){
+        for (int col = Math.floorDiv(worldX, res); col <= Math.floorDiv(worldX + res - 1, res); col++)
+            for (int row = Math.floorDiv(worldY, res) + 1; row <= Math.floorDiv(worldY + res - 1, res); row++) {
+                if (col < 0 || row < 0 || col >= mapNumber.length || row >= mapNumber[col].length
+                        || mapNumber[col][row] != TREE)
+                    continue;
+                g.drawImage(treeTop(visibleTile(col,row)), col*res - scene.getScreenX(), row*res - scene.getScreenY());
+            }
+    }
+
+    private Image treeTop(int index){
+        return treeTops.computeIfAbsent(index, i -> {
+            String name = i == TREE ? "tree" : "tree" + (i - 43);
+            Image img = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/images/Tiles/" + name + "_top.png")));
+            return scaleTransparent(img);
+        });
+    }
+
+    private Image scaleTransparent(Image small){
+        WritableImage big = new WritableImage(res, res);
+        for (int x = 0; x < res; x++)
+            for (int y = 0; y < res; y++)
+                big.getPixelWriter().setArgb(x, y, small.getPixelReader()
+                        .getArgb((int) (x * small.getWidth() / res), (int) (y * small.getHeight() / res)));
+        return big;
+    }
+
+    private Image renderMap(){
+        int size = scene.getMaxTilesWorldCol();
+        WritableImage image = new WritableImage(size * res, size * res);
+        int[] pixels = new int[res * res];
+
+        for (int col = 0; col < size; col++)
+            for (int row = 0; row < size; row++) {
+                tiles[visibleTile(col,row)].tileImage.getPixelReader()
+                        .getPixels(0, 0, res, res, PixelFormat.getIntArgbInstance(), pixels, 0, res);
+                image.getPixelWriter()
+                        .setPixels(col * res, row * res, res, res, PixelFormat.getIntArgbInstance(), pixels, 0, res);
+            }
+        return image;
+    }
+
+    private static final int TREE = 41;
+    private static final int[] TREE_VARIANTS = {TREE, TREE, TREE, 45, 45, 45, 46, 47, 48};
+
+    private int visibleTile(int col, int row){
+        int number = mapNumber[col][row];
+        if (number != TREE)
+            return number;
+        int hash = (col * 73856093) ^ (row * 19349663);
+        return TREE_VARIANTS[Math.floorMod(hash >>> 4, TREE_VARIANTS.length)];
+    }
+
     public void setup(int index,String path, boolean collision){
         tiles[index] = new Tiles(collision, new Image(Objects.requireNonNull(getClass().getResourceAsStream(STR."/images/Tiles/\{path}.png"))));
         tiles[index].tileImage = scaleImage(tiles[index].tileImage,res, res);
@@ -135,6 +199,7 @@ public class TileManager {
     public Image scaleImage(Image original, int width, int height){
         Canvas canvas = new Canvas(width,height);
         GraphicsContext g = canvas.getGraphicsContext2D();
+        g.setImageSmoothing(false);
         g.drawImage(original,0,0,width,height);
 
         return canvas.snapshot(null,null);

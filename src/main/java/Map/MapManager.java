@@ -27,11 +27,14 @@ public class MapManager {
         curNumber = MapEnum.MAP01;
     }
 
+    public void setMap(MapEnum choice){
+        setMap(choice, player.getWorldX(), player.getWorldY() + Resolutions.TileSize.getValue()/3);
+    }
 
     @SuppressWarnings("unchecked")
-    public void setMap(MapEnum choice){
+    public void setMap(MapEnum choice, int returnX, int returnY){
         saver.put(curNumber,(ArrayList<Coordinate>) coordinateSetter.getCoordinates().clone());
-        playerCor.put(curNumber,new Pair<>(player.getWorldX(),player.getWorldY()+ Resolutions.TileSize.getValue()/3));
+        playerCor.put(curNumber,new Pair<>(returnX, returnY));
 
         curNumber = choice;
         coordinateSetter.getCoordinates().clear();
@@ -44,5 +47,38 @@ public class MapManager {
         else coordinateSetter.setCoordinates(choice);
 
         tileManager.loadMap(choice.getValue());
+    }
+
+    public java.util.Set<MapEnum> visited() {
+        java.util.Set<MapEnum> set = new java.util.LinkedHashSet<>(saver.keySet());
+        set.add(curNumber);
+        return set;
+    }
+
+    public ArrayList<Coordinate> coordinatesOf(MapEnum m) {
+        return m == curNumber ? coordinateSetter.getCoordinates() : saver.get(m);
+    }
+
+    public Pair<Integer, Integer> returnPosition(MapEnum m) {
+        return playerCor.get(m);
+    }
+
+    public void restore(MapEnum current, java.util.Map<MapEnum, java.util.List<Coordinate>> maps,
+                        java.util.Map<MapEnum, Pair<Integer, Integer>> returns) {
+        saver.clear();
+        playerCor.clear();
+        for (var e : maps.entrySet())
+            if (e.getKey() != current)
+                saver.put(e.getKey(), new ArrayList<>(e.getValue()));
+        playerCor.putAll(returns);
+
+        curNumber = current;
+        coordinateSetter.getCoordinates().clear();
+        coordinateSetter.getCoordinates().addAll(maps.get(current));
+        tileManager.loadMap(current.getValue());
+    }
+
+    public MapEnum getCurrent() {
+        return curNumber;
     }
 }

@@ -11,8 +11,8 @@ public abstract class Draw {
     protected final GraphicsContext g;
     protected final int res = Resolutions.TileSize.getValue();
     protected final int halfScreenX = Resolutions.Width.getValue()/2;
-    protected final Font font = Font.loadFont(getClass().getResourceAsStream(FontEnum.Algerian.getValue()),15);
-    protected final Font TitleFont = Font.loadFont(getClass().getResourceAsStream(FontEnum.Algerian.getValue()),30);
+    protected final Font font = Font.loadFont(getClass().getResourceAsStream(FontEnum.Pixel.getValue()),22);
+    protected final Font TitleFont = Font.loadFont(getClass().getResourceAsStream(FontEnum.Pixel.getValue()),46);
 
     public Draw(GraphicsContext g) {
         this.g = g;
@@ -29,13 +29,15 @@ public abstract class Draw {
      }
 
      protected void drawText(String text, Font font,int y){
-         Text t = new Text(text);
          g.setFont(font);
-         t.setFont(font);
-         double textWidth =  t.getBoundsInLocal().getWidth();
-
-         double x = halfScreenX - textWidth/2;
+         double x = halfScreenX - textWidth(text, font)/2;
 
          g.fillText(text, x, y);
+     }
+
+     protected static double textWidth(String text, Font font){
+         Text t = new Text(text);
+         t.setFont(font);
+         return t.getBoundsInLocal().getWidth();
      }
 }

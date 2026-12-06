@@ -6,7 +6,7 @@ import org.example.gra.GameScene;
 
 public class SwordObject extends PickableObject{
     public SwordObject(int TileX, int TileY, GameScene scene) {
-        super(TileX, TileY, scene,"sword","cat with sword?\nBRUH",setupPNG("objects/SwordInv"));
+        super(TileX, TileY, scene,"sword","Small blade, big attitude.",setupPNG("objects/SwordInv"));
     }
 
     @Override

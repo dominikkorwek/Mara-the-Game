@@ -1,7 +1,6 @@
 package UI;
 
 import CoordinateToDraw.Objects.assets.Pickable.PickableObject;
-import enums.Resolutions;
 import javafx.scene.canvas.GraphicsContext;
 import org.example.gra.GameScene;
 
@@ -9,9 +8,10 @@ public class DrawPlayerEq extends DrawInventory{
     private final DrawStats drawStats;
 
     public DrawPlayerEq(GraphicsContext g, GameScene scene) {
-        super(g,12,1, 7, 10);
+        super(g, "INVENTORY", 624, 48, 6, 20,
+                48, 360, 312, 168);
         setEntity(scene.getPlayer());
-        drawStats = new DrawStats(g,scene);
+        drawStats = new DrawStats(this, g, scene);
     }
 
     @Override
@@ -21,8 +21,15 @@ public class DrawPlayerEq extends DrawInventory{
     }
 
     @Override
+    protected String hint() {
+        return "E - use     ESC - close";
+    }
+
+    @Override
     public void use() {
-        PickableObject o = inv.get(Y*6 + X);
+        if (selectedIndex() >= inv.size())
+            return;
+        PickableObject o = inv.get(selectedIndex());
         o.uponUse();
     }
 }

@@ -7,7 +7,7 @@ import org.example.gra.GameScene;
 
 public class Sword extends Weapon {
     public Sword(Monster entity, GameScene scene) {
-        super(entity, scene,1,"Sword",20);
+        super(entity, scene,1,"Sword",12);
     }
 
     public void getImages() {

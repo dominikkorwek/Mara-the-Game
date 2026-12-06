@@ -12,8 +12,6 @@ public abstract class DefaultEffect  {
     protected Image imageStatus;
     protected Entity possesingBy;
 
-
-
     public DefaultEffect(Entity entity, int timeToEnd) {
         this.possesingBy = entity;
         this.timeToEnd = timeToEnd;

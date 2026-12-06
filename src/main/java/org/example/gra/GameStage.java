@@ -4,12 +4,7 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 
 public class GameStage extends Stage {
-
-
     public GameStage(double Height, double Width){
-        this.setHeight(Height);
-        this.setWidth(Width);
-
         this.setTitle("game");
         this.setResizable(false);
         this.setOnCloseRequest(event -> {
@@ -17,6 +12,4 @@ public class GameStage extends Stage {
             System.exit(0);
         });
     }
-
-
 }

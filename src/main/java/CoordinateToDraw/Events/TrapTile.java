@@ -7,7 +7,6 @@ import org.example.gra.GameScene;
 import java.util.ArrayList;
 
 public class TrapTile extends EventTile{
-
     public TrapTile(int worldX, int worldY, GameScene scene) {
         super(worldX, worldY, scene,"trap","trap");
     }
@@ -17,8 +16,8 @@ public class TrapTile extends EventTile{
         super.hit(entity);
         scene.gameState = GameStates.DIALOGUESTATE;
         ArrayList<String> a = new ArrayList<>();
-        a.add("You fall into a big black hole./nYou lose 1HP!");
-        scene.setDialogue(a);
+        a.add("Spikes shoot out of the floor!\nYou lose 1 HP.");
+        scene.setDialogue(a, "TRAP", setupPNG("Tiles/trap"));
         entity.loseHP(1);
     }
 }

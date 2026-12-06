@@ -8,7 +8,6 @@ import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
 public class ExitTile extends InteractiveTile{
-
     public ExitTile(GameScene scene, int TileX, int TileY) {
         super(scene, TileX, TileY, new Rectangle(0 ,0 ,res ,res/2.0));
     }
@@ -23,7 +22,6 @@ public class ExitTile extends InteractiveTile{
     protected void handle() {
         scene.changeMap(MapEnum.MAP01);
     }
-
 
     @Override
     public void getImages() {

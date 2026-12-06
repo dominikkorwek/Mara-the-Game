@@ -15,14 +15,12 @@ public abstract class EventTile extends Coordinate {
     public boolean used = false;
     public boolean latelyHit = false;
 
-
     public EventTile(int TileX, int TileY, GameScene scene,String path1, String path2) {
         super(TileX*res, TileY*res,scene, new Rectangle(res/3.0, res*2/3.0,res/3.0,res/6.0));
 
         actImage = setupPNG(STR."Tiles/\{path1}");
         afteruse = setupPNG(STR."Tiles/\{path2}");
     }
-
 
     public void draw(GraphicsContext g){
         int ScreenX = worldX - scene.getScreenX();
@@ -39,5 +37,4 @@ public abstract class EventTile extends Coordinate {
         actImage = afteruse;
         scene.gameState = GameStates.DIALOGUESTATE;
     }
-
 }

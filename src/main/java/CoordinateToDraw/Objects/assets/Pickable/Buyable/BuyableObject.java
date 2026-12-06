@@ -3,6 +3,7 @@ package CoordinateToDraw.Objects.assets.Pickable.Buyable;
 import CoordinateToDraw.Entities.InventoryHandling;
 import CoordinateToDraw.Entities.Moving.Monsters.Player;
 import CoordinateToDraw.Objects.assets.Pickable.PickableObject;
+import enums.MusicPaths;
 import javafx.scene.image.Image;
 import org.example.gra.GameScene;
 
@@ -14,15 +15,17 @@ public class BuyableObject extends PickableObject {
         this.money = money;
     }
 
-    public void buy(InventoryHandling seller, Player buyer){
+    public boolean buy(InventoryHandling seller, Player buyer){
         if (buyer.getCoins() < money){
-            //todo muzyka ze nie mozna
-            return;
+            scene.playSound(MusicPaths.DENIED.getPath());
+            return false;
         }
 
         seller.getInventory().remove(this);
         buyer.getInventory().add(this);
         buyer.addCoin(-money);
+        scene.playSound(MusicPaths.PICKUPITEMS.getPath());
+        return true;
     }
 
     public int getMoney() {

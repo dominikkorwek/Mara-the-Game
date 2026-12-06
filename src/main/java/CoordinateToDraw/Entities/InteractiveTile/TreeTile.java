@@ -9,7 +9,7 @@ public class TreeTile extends InteractiveTile{
     private boolean used = false;
 
     public TreeTile( GameScene scene, int TileX, int TileY) {
-        super( scene, TileX, TileY,new Rectangle(0,0,res,res));
+        super( scene, TileX, TileY,new Rectangle(8,16,res-16,res-20));
         required = new Axe(scene.getPlayer(),scene);
     }
 
@@ -27,5 +27,4 @@ public class TreeTile extends InteractiveTile{
     public void getImages() {
         actualImage = setupPNG("Tiles/drytree");
     }
-
 }

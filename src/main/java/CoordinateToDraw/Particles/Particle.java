@@ -37,7 +37,6 @@ public class Particle extends Coordinate implements Updatealbe {
 
     @Override
     public void draw(GraphicsContext g) {
-
         int ScreenX = worldX - scene.getScreenX();
         int ScreenY = worldY - scene.getScreenY();
 
@@ -48,6 +47,5 @@ public class Particle extends Coordinate implements Updatealbe {
             g.setFill(color);
             g.fillRect(ScreenX,ScreenY,size,size);
         }
-
     }
 }

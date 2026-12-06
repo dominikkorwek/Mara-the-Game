@@ -8,11 +8,16 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import org.example.gra.GameScene;
 
-
 public class Slime extends Monster{
     public Slime(GameScene scene, int TileX, int TileY) {
-        super(scene, TileX, TileY,new Rectangle(),3,null,true,0,3);
+        this(scene, TileX, TileY, 3, 3);
+    }
+
+    protected Slime(GameScene scene, int TileX, int TileY, int speed, int maxHP) {
+        super(scene, TileX, TileY,new Rectangle(),speed,null,true,0,maxHP);
         aggresive = true;
+        chaseRange = 6;
+        giveUpRange = 10;
 
         colisionRectange = new Rectangle((double) res /20, res/1.5, res-4, res-35);
         effects.add(new HealthBar(this));
@@ -33,13 +38,16 @@ public class Slime extends Monster{
         dyingImage3 = setupPNG("Monsters/Slime_dying2");
     }
 
-
     @Override
     public void handleEntityInteraction(Entity entity) {
         super.handleEntityInteraction(entity);
-        if (entity instanceof Player && aggresive){
-            ((Monster) entity).loseHP(1);
-        }
+
+        if (entity instanceof Player player && canHurt())
+            player.hitBy(this, 1);
+    }
+
+    public boolean canHurt() {
+        return aggresive && !dying && !isStunned();
     }
 
     @Override
@@ -48,8 +56,10 @@ public class Slime extends Monster{
             HeartObject h = new HeartObject((double) worldX /res + 0.4, (double) worldY /res + 0.2, scene);
             dropItems.add(h);
         }
-        CoinObject c = new CoinObject((double) worldX /res + 0.3, (double) worldY /res + 0.3, scene);
-        dropItems.add(c);
+        if (random.nextInt(100) < 40) {
+            CoinObject c = new CoinObject((double) worldX /res + 0.3, (double) worldY /res + 0.3, scene);
+            dropItems.add(c);
+        }
     }
 
     @Override

@@ -1,15 +1,15 @@
 package UI;
 
-
 import CoordinateToDraw.Entities.InventoryHandling;
 import KeyEventHandlers.KeyMovingHandler;
 import enums.GameStates;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import org.example.gra.GameScene;
 
 import java.util.ArrayList;
-//dorobic worzec kompoycja
+
 public class UI {
     private final GameScene scene;
     private final GraphicsContext g;
@@ -31,7 +31,7 @@ public class UI {
         drawHUD = new DrawHUD(scene,g);
         drawinv = new DrawPlayerEq(g,scene);
         drawDeath = new DeathState(g);
-        pauseState = new PauseState(g);
+        pauseState = new PauseState(g, scene);
         merchant = new DrawMerchant(g,scene);
     }
 
@@ -43,8 +43,8 @@ public class UI {
             case DEATHSTATE -> drawDeath;
             case PAUSESTATE ->pauseState;
             case MERCHANTSTATE -> merchant;
+            case CUTSCENESTATE -> drawHUD;
         };
-
 
         if (scene.gameState == GameStates.PLAYSTATE) {
             drawDial.clear();
@@ -60,9 +60,8 @@ public class UI {
         curUsed.draw();
     }
 
-
-    public void setDialogue(ArrayList<String> dialogue) {
-        if(drawDial.setDialogues(dialogue))
+    public void setDialogue(ArrayList<String> dialogue, String speaker, Image portrait) {
+        if(drawDial.setDialogues(dialogue, speaker, portrait))
             scene.gameState = GameStates.DIALOGUESTATE;
     }
 
@@ -75,10 +74,23 @@ public class UI {
        }
 
         scene.gameState = GameStates.PLAYSTATE;
+        Runnable after = scene.takeAfterDialogue();
+        if (after != null)
+            after.run();
     }
 
     public void  startDialogue(){
         drawDial.startDialogue();
+    }
+
+    public void openPause(){
+        pauseState.reset();
+        scene.gameState = GameStates.PAUSESTATE;
+    }
+
+    public void closePause(){
+        if (!pauseState.back())
+            scene.gameState = GameStates.PLAYSTATE;
     }
 
     public void pickOption(){
